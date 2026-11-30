@@ -20,6 +20,7 @@ repositories {
 
 dependencies {
 	implementation(project(":03-spring-examples:apps:utils"))
+	implementation("pl.allegro.tech.queuewaittime:queue-wait-time-spring-boot-starter:0.3.0")
 
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-restclient")
