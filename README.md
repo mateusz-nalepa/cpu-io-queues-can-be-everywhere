@@ -24,6 +24,7 @@ Just add this library to your deps:
 implementation 'pl.allegro.tech.queuewaittime:queue-wait-time-spring-boot-starter:<version>'
 ```
 Get the newest version from: 
+
 https://search.maven.org/artifact/pl.allegro.tech.queuewaittime/queue-wait-time-spring-boot-starter
 
 
