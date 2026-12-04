@@ -22,12 +22,62 @@
   "links": [],
   "panels": [
     {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 17,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# Few words about metrics\n\n- `MAX` - worst time across all instances. Great place to look for SPIKE",
+        "mode": "markdown"
+      },
+      "pluginVersion": "12.0.2",
+      "title": "",
+      "type": "text"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 18,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# Few words about metrics\n\n- `avg(p99)` - trend across all instances, on this metric sinusoid usually is visible\n  - **Important Note** From Prometheus Docs: https://prometheus.io/docs/practices/histograms/\n    - ...However, aggregating the precomputed quantiles from a summary rarely makes sense...\n  - It turns out, that when looking for sinusoid (faster at night, slower at day) this avg(p99) is great",
+        "mode": "markdown"
+      },
+      "pluginVersion": "12.0.2",
+      "title": "",
+      "type": "text"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 7
       },
       "id": 4,
       "panels": [],
@@ -98,13 +148,15 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 1
+        "y": 8
       },
-      "id": 3,
+      "id": 11,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -122,13 +174,112 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (type) (custom_http_request_seconds{job=\"requestSender\", quantile=\"0.99\"})",
-          "legendFormat": "{{type}}",
+          "expr": "avg by (job, type) (custom_http_request_seconds_max{job=\"requestSender\"})",
+          "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Request sender endpoints",
+      "title": "MAX - Request sender http response times",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "avg by (job, type) (custom_http_request_seconds{job=\"requestSender\", quantile=\"0.99\"})",
+          "legendFormat": "{{job}} - {{type}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "avg(p99) - Request sender http response times",
       "type": "timeseries"
     },
     {
@@ -137,7 +288,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 8
+        "y": 15
       },
       "id": 5,
       "panels": [],
@@ -205,10 +356,109 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 8,
         "w": 12,
         "x": 0,
-        "y": 9
+        "y": 16
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "avg by (job, uri) (http_server_requests_seconds{job=\"app\"})",
+          "legendFormat": "{{job}} - {{uri}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "MAX - App Server Response Times",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
       },
       "id": 1,
       "options": {
@@ -234,13 +484,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (uri) (http_server_requests_seconds{job=\"app\", quantile=\"0.99\"})",
-          "legendFormat": "{{uri}}",
+          "expr": "avg by (job, uri) (http_server_requests_seconds{job=\"app\", quantile=\"0.99\"})",
+          "legendFormat": "{{job}} - {{uri}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "App endpoints",
+      "title": "avg(p99) - App Server Response Times",
       "type": "timeseries"
     },
     {
@@ -304,10 +554,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
-        "x": 12,
-        "y": 9
+        "x": 0,
+        "y": 24
       },
       "id": 6,
       "options": {
@@ -333,110 +583,25 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (uri) (http_client_requests_active_seconds{job=\"app\", quantile=\"0.99\"})",
-          "legendFormat": "{{uri}}",
+          "expr": "max by (job, uri) (http_client_requests_seconds{job=\"app\"})",
+          "legendFormat": "{{job}} - {{uri}}",
           "range": true,
           "refId": "A"
-        }
-      ],
-      "title": "App Http Clients",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
         },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 0,
-        "y": 18
-      },
-      "id": 8,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.0.2",
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (name) (executor_idle_seconds{job=\"app\", quantile=\"0.99\"})",
-          "legendFormat": "{{uri}}",
+          "expr": "max by (job, command, collection) (mongodb_driver_commands_seconds{job=\"app\", quantile=\"0.99\"})",
+          "hide": false,
+          "legendFormat": "{{job}} - {{command}} - {{collection}}",
           "range": true,
-          "refId": "A"
+          "refId": "B"
         }
       ],
-      "title": "App Thread Pools Queue Wait Times",
+      "title": "MAX - HttpClient / Mongo",
       "type": "timeseries"
     },
     {
@@ -500,12 +665,12 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 8,
-        "y": 18
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 24
       },
-      "id": 2,
+      "id": 16,
       "options": {
         "legend": {
           "calcs": [
@@ -529,110 +694,25 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (executor) (custom_netty_eventloop_lag_seconds{job=\"app\", quantile=\"0.99\"})",
-          "legendFormat": "{{executor}}",
+          "expr": "avg by (job, uri) (http_client_requests_seconds{job=\"app\", quantile=\"0.99\"})",
+          "legendFormat": "{{job}} - {{uri}}",
           "range": true,
           "refId": "A"
-        }
-      ],
-      "title": "App Netty Event Loop Lag",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
         },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 16,
-        "y": 18
-      },
-      "id": 7,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.0.2",
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (name) (custom_web_client_queue_wait_time_seconds{job=\"app\", quantile=\"0.99\"})",
-          "legendFormat": "{{uri}}",
+          "expr": "avg by (job, command, collection) (mongodb_driver_commands_seconds{job=\"app\", quantile=\"0.99\"})",
+          "hide": false,
+          "legendFormat": "{{job}} - {{command}} - {{collection}}",
           "range": true,
-          "refId": "A"
+          "refId": "B"
         }
       ],
-      "title": "WebClient Queue Wait Time",
+      "title": "avg(p99) - HttpClient / Mongo",
       "type": "timeseries"
     },
     {
@@ -699,9 +779,9 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 27
+        "y": 34
       },
-      "id": 9,
+      "id": 8,
       "options": {
         "legend": {
           "calcs": [
@@ -725,13 +805,25 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (uri) (mongodb_driver_commands_seconds{job=\"app\"})",
-          "legendFormat": "{{uri}}",
+          "expr": "max by (name) (executor_queue_wait_time_seconds{job=\"app\"})",
+          "legendFormat": "Thread Pool: {{name}}",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (url) (custom_web_client_queue_wait_time_seconds{job=\"app\"})",
+          "hide": false,
+          "legendFormat": "WebClient: {{name}}",
+          "range": true,
+          "refId": "B"
         }
       ],
-      "title": "Mongo Commands",
+      "title": "MAX - Queue Wait Times",
       "type": "timeseries"
     },
     {
@@ -798,13 +890,13 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 27
+        "y": 34
       },
-      "id": 10,
+      "id": 13,
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "displayMode": "table",
           "placement": "bottom",
@@ -824,14 +916,348 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (executor) (eventLoop_seconds_max{job=\"app\"})",
-          "legendFormat": "{{executor}}",
+          "expr": "avg by (name) (executor_queue_wait_time_seconds{job=\"app\", quantile=\"0.99\"})",
+          "legendFormat": "Thread Pool: {{name}}",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "avg by (url) (custom_web_client_queue_wait_time_seconds{job=\"app\", quantile=\"0.99\"})",
+          "hide": false,
+          "legendFormat": "WebClient: {{name}}",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "avg(p99) - Queue Wait Times",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 43
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (job, type) (scheduler_lag_seconds{job=\"app\", quantile=\"0.99\"})",
+          "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Mongo Netty Event Loop Lag (max)",
+      "title": "MAX - Unhealthy Scheduler Lag",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 43
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (job, type)(\n  rate(\n    scheduler_sample_total{\n      status=\"healthy\"\n    }[2m]\n  )\n)\n/\nsum by (job, type)(\n  rate(\n    scheduler_sample_total{\n    }[2m]\n  )\n)",
+          "legendFormat": "{{job}} - {{type}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Healthy Scheduler Percentage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 43
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "avg by (job, type) (scheduler_lag_seconds{job=\"app\", quantile=\"0.99\"})",
+          "legendFormat": "{{job}} - {{type}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "avg(p99) - Unhealthy Scheduler Lag",
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 17,
+        "w": 24,
+        "x": 0,
+        "y": 51
+      },
+      "id": 19,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# Dummy Placeholder\n\nJust a placeholder to scroll, I don't like to look at grafana Panels at the bottom of the browser page xDDDD",
+        "mode": "markdown"
+      },
+      "pluginVersion": "12.0.2",
+      "title": "",
+      "type": "text"
     }
   ],
   "preload": false,
@@ -846,7 +1272,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Queue Wait Time Dashboard",
+  "title": "Queue Wait Time / Scheduler Lag Dashboard",
   "uid": "e3e9b8b1-896b-4a89-be2a-08b65842b75d",
-  "version": 8
+  "version": 18
 }

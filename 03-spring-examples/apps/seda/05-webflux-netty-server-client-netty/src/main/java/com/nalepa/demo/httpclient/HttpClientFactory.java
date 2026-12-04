@@ -1,7 +1,6 @@
 package com.nalepa.demo.httpclient;
 
 import com.nalepa.demo.common.DummyLogger;
-import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilder;
 import org.springframework.http.client.ReactorResourceFactory;
 import org.springframework.stereotype.Component;
@@ -15,16 +14,12 @@ public class HttpClientFactory {
 
         private final WebClient.Builder webClientBuilder;
         private final ReactorClientHttpConnectorBuilder reactorClientHttpConnectorBuilder;
-        private final MeterRegistry meterRegistry;
 
         public HttpClientFactoryBean(
                 WebClient.Builder webClientBuilder,
-                ReactorClientHttpConnectorBuilder reactorClientHttpConnectorBuilder,
-                MeterRegistry meterRegistry
-        ) {
+                ReactorClientHttpConnectorBuilder reactorClientHttpConnectorBuilder) {
             this.webClientBuilder = webClientBuilder;
             this.reactorClientHttpConnectorBuilder = reactorClientHttpConnectorBuilder;
-            this.meterRegistry = meterRegistry;
         }
 
         public WebClient createWebClient() {
