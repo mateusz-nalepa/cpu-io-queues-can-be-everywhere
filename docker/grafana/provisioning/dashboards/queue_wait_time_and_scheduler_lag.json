@@ -199,7 +199,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (job, type) (custom_http_request_seconds_max{job=\"requestSender\"})",
+          "expr": "max by (job, type) (custom_http_request_seconds_max{job=\"requestSender\"})",
           "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
@@ -410,7 +410,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (job, uri) (http_server_requests_seconds{job=\"app\"})",
+          "expr": "max by (job, uri) (http_server_requests_seconds_max{job=\"app\"})",
           "legendFormat": "{{job}} - {{uri}}",
           "range": true,
           "refId": "A"
@@ -608,7 +608,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (job, uri) (http_client_requests_seconds{job=\"app\"})",
+          "expr": "max by (job, uri) (http_client_requests_seconds_max{job=\"app\"})",
           "legendFormat": "{{job}} - {{uri}}",
           "range": true,
           "refId": "A"
@@ -619,7 +619,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (job, command, collection) (mongodb_driver_commands_seconds{job=\"app\", quantile=\"0.99\"})",
+          "expr": "max by (job, command, collection) (mongodb_driver_commands_seconds_max{job=\"app\"})",
           "hide": false,
           "legendFormat": "{{job}} - {{command}} - {{collection}}",
           "range": true,
