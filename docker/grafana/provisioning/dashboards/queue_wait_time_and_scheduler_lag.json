@@ -28,8 +28,33 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
+        "w": 8,
         "x": 0,
+        "y": 0
+      },
+      "id": 23,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# Few words about metrics\n\n- sum(increase()) - Fantastic to look for total queue wait time sum from all instances",
+        "mode": "markdown"
+      },
+      "pluginVersion": "12.0.2",
+      "title": "",
+      "type": "text"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
         "y": 0
       },
       "id": 17,
@@ -53,8 +78,8 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 16,
         "y": 0
       },
       "id": 18,
@@ -777,7 +802,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 34
       },
@@ -805,7 +830,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (name) (executor_queue_wait_time_seconds{job=\"app\"})",
+          "expr": "sum by (name) (increase(executor_queue_wait_time_seconds_sum{job=\"app\"}[1m]))",
           "legendFormat": "Thread Pool: {{name}}",
           "range": true,
           "refId": "A"
@@ -816,7 +841,118 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (url) (custom_web_client_queue_wait_time_seconds{job=\"app\"})",
+          "expr": "sum(increase(webclient_queue_wait_time_seconds_sum{job=\"app\"}[1m]))",
+          "hide": false,
+          "legendFormat": "WebClient",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "SUM - Queue Wait Times",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 34
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (name) (executor_queue_wait_time_seconds_max{job=\"app\"})",
+          "legendFormat": "Thread Pool: {{name}}",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (url) (webclient_queue_wait_time_seconds_max{job=\"app\"})",
           "hide": false,
           "legendFormat": "WebClient: {{name}}",
           "range": true,
@@ -888,8 +1024,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 16,
         "y": 34
       },
       "id": 13,
@@ -927,7 +1063,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (url) (custom_web_client_queue_wait_time_seconds{job=\"app\", quantile=\"0.99\"})",
+          "expr": "avg by (url) (webclient_queue_wait_time_seconds{job=\"app\", quantile=\"0.99\"})",
           "hide": false,
           "legendFormat": "WebClient: {{name}}",
           "range": true,
@@ -998,8 +1134,8 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
+        "h": 9,
+        "w": 6,
         "x": 0,
         "y": 43
       },
@@ -1027,7 +1163,106 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (job, type) (scheduler_lag_seconds{job=\"app\", quantile=\"0.99\"})",
+          "expr": "sum by (job, type) (increase(scheduler_lag_seconds_sum{job=\"app\"}[1m]))",
+          "legendFormat": "{{job}} - {{type}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "SUM - Unhealthy Scheduler Lag",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 6,
+        "y": 43
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (job, type) (scheduler_lag_seconds_max{job=\"app\"})",
           "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
@@ -1092,17 +1327,17 @@
               }
             ]
           },
-          "unit": "percentunit"
+          "unit": "s"
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
+        "h": 9,
+        "w": 6,
+        "x": 12,
         "y": 43
       },
-      "id": 2,
+      "id": 21,
       "options": {
         "legend": {
           "calcs": [
@@ -1126,13 +1361,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (job, type)(\n  rate(\n    scheduler_sample_total{\n      status=\"healthy\"\n    }[2m]\n  )\n)\n/\nsum by (job, type)(\n  rate(\n    scheduler_sample_total{\n    }[2m]\n  )\n)",
+          "expr": "avg by (job, type) (scheduler_lag_seconds{job=\"app\", quantile=\"0.99\"})",
           "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Healthy Scheduler Percentage",
+      "title": "avg(p99) - Unhealthy Scheduler Lag",
       "type": "timeseries"
     },
     {
@@ -1191,17 +1426,17 @@
               }
             ]
           },
-          "unit": "s"
+          "unit": "percentunit"
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
+        "h": 9,
+        "w": 6,
+        "x": 18,
         "y": 43
       },
-      "id": 14,
+      "id": 2,
       "options": {
         "legend": {
           "calcs": [
@@ -1225,13 +1460,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "avg by (job, type) (scheduler_lag_seconds{job=\"app\", quantile=\"0.99\"})",
+          "expr": "sum by (job, type)(\n  rate(\n    scheduler_sample_total{\n      status=\"healthy\"\n    }[2m]\n  )\n)\n/\nsum by (job, type)(\n  rate(\n    scheduler_sample_total{\n    }[2m]\n  )\n)",
           "legendFormat": "{{job}} - {{type}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "avg(p99) - Unhealthy Scheduler Lag",
+      "title": "Healthy Scheduler Percentage",
       "type": "timeseries"
     },
     {
@@ -1243,7 +1478,7 @@
         "h": 17,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 52
       },
       "id": 19,
       "options": {
@@ -1274,5 +1509,5 @@
   "timezone": "browser",
   "title": "Queue Wait Time / Scheduler Lag Dashboard",
   "uid": "e3e9b8b1-896b-4a89-be2a-08b65842b75d",
-  "version": 18
+  "version": 21
 }
